@@ -561,26 +561,6 @@
     <h1>日程調整ツール</h1>
     <p>Googleカレンダーと連携して<br>チームの空き時間を自動照合します</p>
 
-    <div class="notice">
-      <strong>事前準備が必要です。</strong><br>
-      Google Cloud ConsoleでOAuthクライアントIDを取得し、下のフィールドに入力してください。
-      <button class="collapse-btn" onclick="toggleSetup()">設定手順を見る ▾</button>
-      <div id="setup-steps" style="display:none; margin-top:10px;">
-        <ol>
-          <li>Google Cloud Console でプロジェクトを作成</li>
-          <li>「APIとサービス」→「認証情報」→「OAuthクライアントID」を作成</li>
-          <li>種類：ウェブアプリケーション</li>
-          <li>承認済みJavaScriptオリジンにこのファイルのURLを追加</li>
-          <li>Google Calendar API と Gmail API を有効化</li>
-        </ol>
-      </div>
-    </div>
-
-    <div class="field" style="margin-bottom:12px;">
-      <label>Google OAuth クライアントID</label>
-      <input type="text" id="client-id-input" placeholder="xxxx.apps.googleusercontent.com">
-    </div>
-
     <button class="btn btn-google" onclick="startLogin()">
       <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
       Googleでログイン
@@ -746,9 +726,11 @@ let current_user = null;
 let members = [];
 let selected_slots = new Set();
 let all_slots = [];
-let CLIENT_ID = '';
+const CLIENT_ID = '686389303171-b0ueud4mqljadvv5397r57s3he0v591s.apps.googleusercontent.com';
 
 const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events';
+const TOKEN_KEY = 'sched_token';
+const USER_KEY = 'sched_user';
 
 // ---- Util ----
 function $(id){ return document.getElementById(id); }
@@ -791,16 +773,10 @@ function goStep(n){
 
 // ---- Login ----
 function startLogin(){
-  CLIENT_ID = $('client-id-input').value.trim();
-  if(!CLIENT_ID){
-    alert('クライアントIDを入力してください');
-    return;
-  }
-  loadGapi();
+  loadGapi(false);
 }
 
-function loadGapi(){
-  // Load gapi
+function loadGapi(silent){
   const s1 = document.createElement('script');
   s1.src = 'https://apis.google.com/js/api.js';
   s1.onload = ()=>{
@@ -812,6 +788,10 @@ function loadGapi(){
         ]
       });
       gapi_loaded = true;
+      if(silent){
+        const saved = JSON.parse(localStorage.getItem(TOKEN_KEY)||'null');
+        if(saved){ gapi.client.setToken(saved); }
+      }
     });
   };
   document.head.appendChild(s1);
@@ -824,16 +804,34 @@ function loadGapi(){
       scope: SCOPES,
       callback: handleToken,
     });
-    token_client.requestAccessToken();
+    if(silent){
+      token_client.requestAccessToken({ prompt: '' });
+    } else {
+      token_client.requestAccessToken({ prompt: 'consent' });
+    }
   };
   document.head.appendChild(s2);
 }
 
 function handleToken(resp){
-  if(resp.error){ alert('認証に失敗しました: '+resp.error); return; }
+  if(resp.error){
+    if(resp.error === 'interaction_required' || resp.error === 'access_denied'){
+      loadGapi(false);
+    } else {
+      alert('認証に失敗しました: '+resp.error);
+    }
+    return;
+  }
   access_token = resp.access_token;
   gapi.client.setToken({ access_token });
-  fetchUserInfo();
+  localStorage.setItem(TOKEN_KEY, JSON.stringify({ access_token }));
+  const savedUser = JSON.parse(localStorage.getItem(USER_KEY)||'null');
+  if(savedUser){
+    current_user = savedUser;
+    showApp();
+  } else {
+    fetchUserInfo();
+  }
 }
 
 async function fetchUserInfo(){
@@ -843,6 +841,7 @@ async function fetchUserInfo(){
     });
     const info = await r.json();
     current_user = { name: info.name||info.email, email: info.email };
+    localStorage.setItem(USER_KEY, JSON.stringify(current_user));
     showApp();
   } catch(e) {
     alert('ユーザー情報の取得に失敗しました');
@@ -871,6 +870,8 @@ function showApp(){
 function logout(){
   if(access_token) google.accounts.oauth2.revoke(access_token);
   access_token = null; current_user = null; members = [];
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
   $('login-screen').style.display = 'flex';
   $('app-screen').style.display = 'none';
   $('user-info').style.display = 'none';
@@ -971,11 +972,19 @@ async function fetchSlots(){
   }
 }
 
-// ---- Weekday chips ----
+// ---- Weekday chips & auto-login ----
 document.addEventListener('DOMContentLoaded', ()=>{
   document.querySelectorAll('.day-chip').forEach(el=>{
     el.addEventListener('click', ()=> el.classList.toggle('active'));
   });
+  const savedUser = JSON.parse(localStorage.getItem(USER_KEY)||'null');
+  const savedToken = JSON.parse(localStorage.getItem(TOKEN_KEY)||'null');
+  if(savedUser && savedToken){
+    current_user = savedUser;
+    access_token = savedToken.access_token;
+    loadGapi(true);
+    showApp();
+  }
 });
 
 // ---- Slots ----
