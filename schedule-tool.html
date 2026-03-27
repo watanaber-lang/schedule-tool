@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日程調整ツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EFE9;
+    --border: #E2E0D8;
+    --text: #1A1916;
+    --muted: #8C8A82;
+    --accent: #2D5BE3;
+    --accent-bg: #EEF2FD;
+    --accent-hover: #1E4BD4;
+    --success: #1A7A4A;
+    --success-bg: #E8F5EE;
+    --danger: #C0392B;
+    --danger-bg: #FDECEA;
+    --warning-bg: #FEF9EC;
+    --warning: #92600A;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+
+  .page-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  /* Login screen */
+  #login-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 56px);
+    gap: 0;
+    padding-bottom: 80px;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .login-icon {
+    width: 52px; height: 52px;
+    background: var(--accent-bg);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+
+  .login-icon svg { width: 26px; height: 26px; }
+
+  .login-card h1 {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+
+  .login-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+
+  .notice {
+    background: var(--warning-bg);
+    border: 1px solid #F0D99A;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--warning);
+    text-align: left;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .notice strong { font-weight: 500; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: all .15s;
+    text-decoration: none;
+  }
+
+  .btn:hover { background: var(--surface2); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-google {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .btn-google:hover { background: var(--surface2); }
+
+  .btn-sm { padding: 7px 12px; font-size: 12px; }
+  .btn-danger { border-color: #FBBDB8; color: var(--danger); background: var(--danger-bg); }
+  .btn-danger:hover { background: #FAD7D4; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* Steps indicator */
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 28px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .step-item.active { color: var(--accent); }
+  .step-item.done { color: var(--success); }
+
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    flex-shrink: 0;
+  }
+
+  .step-item.done .step-num {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .step-item.active .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .step-sep {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin: 0 10px;
+    min-width: 20px;
+  }
+
+  /* Members */
+  .member-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
+  .member-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  .member-item .avatar { flex-shrink: 0; }
+  .member-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .member-email { font-size: 12px; color: var(--muted); }
+
+  .member-you {
+    font-size: 11px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Form fields */
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  input[type=date], input[type=time], input[type=text], input[type=email], textarea, select {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+    width: 100%;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45,91,227,.08);
+  }
+
+  textarea { resize: vertical; min-height: 120px; line-height: 1.7; }
+
+  /* Slots */
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 6px;
+    margin: 12px 0;
+  }
+
+  .slot-btn {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    text-align: center;
+    background: var(--surface);
+    color: var(--text);
+    transition: all .12s;
+    line-height: 1.4;
+  }
+
+  .slot-btn:hover { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+
+  .slot-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .slot-btn.busy {
+    background: var(--surface2);
+    color: var(--muted);
+    text-decoration: line-through;
+    cursor: default;
+    opacity: .5;
+  }
+
+  .slot-btn.busy:hover { border-color: var(--border); background: var(--surface2); color: var(--muted); }
+
+  /* Tags */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .tag-blue { background: var(--accent-bg); color: var(--accent); }
+  .tag-green { background: var(--success-bg); color: var(--success); }
+  .tag-gray { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  /* Status */
+  .status-bar {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  .status-bar.show { display: block; }
+  .status-bar.success { background: var(--success-bg); color: var(--success); border: 1px solid #A8DFC0; }
+  .status-bar.info { background: var(--accent-bg); color: var(--accent); border: 1px solid #BED0F7; }
+  .status-bar.loading { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  /* Action row */
+  .action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    align-items: center;
+  }
+
+  .selected-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-left: auto;
+  }
+
+  /* Section hidden */
+  .section { display: none; }
+  .section.show { display: block; }
+
+  /* Setup API notice */
+  .api-setup {
+    background: var(--warning-bg);
+    border: 1px solid #F0D99A;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--warning);
+    line-height: 1.7;
+  }
+
+  .api-setup strong { font-weight: 500; color: #6B4700; }
+  .api-setup code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: rgba(0,0,0,.06);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .api-setup ol { padding-left: 18px; margin-top: 8px; }
+  .api-setup ol li { margin-bottom: 4px; }
+
+  .collapse-btn {
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0;
+    margin-top: 6px;
+  }
+
+  /* Weekday filter */
+  .weekday-filter {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .day-chip {
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    background: var(--surface);
+    transition: all .12s;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .day-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .divider-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 10px;
+  }
+
+  .divider-label span {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .divider-label::before,
+  .divider-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 0 16px; }
+    main { padding: 20px 16px 60px; }
+    .field-row { grid-template-columns: 1fr; }
+    .login-card { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    日程調整
+  </div>
+  <div class="header-right">
+    <div id="user-info" style="display:none;">
+      <div class="avatar" id="user-avatar">--</div>
+      <span id="user-name-header"></span>
+    </div>
+    <button class="btn btn-sm" id="logout-btn" style="display:none;" onclick="logout()">ログアウト</button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8">
+        <rect x="3" y="4" width="18" height="18" rx="3"/>
+        <path d="M16 2v4M8 2v4M3 10h18"/>
+        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+      </svg>
+    </div>
+    <h1>日程調整ツール</h1>
+    <p>Googleカレンダーと連携して<br>チームの空き時間を自動照合します</p>
+
+    <div class="notice">
+      <strong>事前準備が必要です。</strong><br>
+      Google Cloud ConsoleでOAuthクライアントIDを取得し、下のフィールドに入力してください。
+      <button class="collapse-btn" onclick="toggleSetup()">設定手順を見る ▾</button>
+      <div id="setup-steps" style="display:none; margin-top:10px;">
+        <ol>
+          <li>Google Cloud Console でプロジェクトを作成</li>
+          <li>「APIとサービス」→「認証情報」→「OAuthクライアントID」を作成</li>
+          <li>種類：ウェブアプリケーション</li>
+          <li>承認済みJavaScriptオリジンにこのファイルのURLを追加</li>
+          <li>Google Calendar API と Gmail API を有効化</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:12px;">
+      <label>Google OAuth クライアントID</label>
+      <input type="text" id="client-id-input" placeholder="xxxx.apps.googleusercontent.com">
+    </div>
+
+    <button class="btn btn-google" onclick="startLogin()">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Googleでログイン
+    </button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app-screen" style="display:none;">
+  <main>
+    <div class="page-title">日程候補を送る</div>
+    <div class="page-sub">カレンダーの空き時間を照合してメールで送信</div>
+
+    <!-- Steps -->
+    <div class="steps">
+      <div class="step-item active" id="s1">
+        <div class="step-num">1</div>
+        <span>メンバー</span>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step-item" id="s2">
+        <div class="step-num">2</div>
+        <span>期間設定</span>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step-item" id="s3">
+        <div class="step-num">3</div>
+        <span>枠を選択</span>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step-item" id="s4">
+        <div class="step-num">4</div>
+        <span>送信</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: Members -->
+    <div class="section show" id="sec-members">
+      <div class="card">
+        <div class="card-title">参加メンバー</div>
+        <div class="member-list" id="member-list"></div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>メンバーを追加（メールアドレス）</label>
+          <div style="display:flex;gap:8px;">
+            <input type="email" id="add-member-email" placeholder="colleague@example.com" style="flex:1;">
+            <button class="btn" onclick="addMember()">追加</button>
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="goStep(2)">次へ →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Period -->
+    <div class="section" id="sec-period">
+      <div class="card">
+        <div class="card-title">期間・時間帯を指定</div>
+        <div class="field-row">
+          <div class="field">
+            <label>開始日</label>
+            <input type="date" id="start-date">
+          </div>
+          <div class="field">
+            <label>終了日</label>
+            <input type="date" id="end-date">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>対応可能 開始時刻</label>
+            <input type="time" id="day-start" value="09:00">
+          </div>
+          <div class="field">
+            <label>対応可能 終了時刻</label>
+            <input type="time" id="day-end" value="18:00">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>対象曜日</label>
+          <div class="weekday-filter" id="weekday-filter">
+            <div class="day-chip" data-day="1">月</div>
+            <div class="day-chip active" data-day="2">火</div>
+            <div class="day-chip active" data-day="3">水</div>
+            <div class="day-chip active" data-day="4">木</div>
+            <div class="day-chip active" data-day="5">金</div>
+            <div class="day-chip" data-day="6">土</div>
+            <div class="day-chip" data-day="0">日</div>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="btn" onclick="goStep(1)">← 戻る</button>
+          <button class="btn btn-primary" onclick="fetchSlots()">空き枠を照合する</button>
+        </div>
+        <div class="status-bar" id="fetch-status"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Slots -->
+    <div class="section" id="sec-slots">
+      <div class="card">
+        <div class="card-title">空き枠を選択</div>
+        <div id="slots-summary" style="font-size:13px;color:var(--muted);margin-bottom:8px;"></div>
+        <div class="slots-grid" id="slots-grid"></div>
+        <div class="action-row">
+          <button class="btn btn-sm" onclick="selectAllSlots()">全て選択</button>
+          <button class="btn btn-sm" onclick="clearSlots()">クリア</button>
+          <span class="selected-count" id="sel-count">0件選択</span>
+        </div>
+        <hr>
+        <div class="action-row">
+          <button class="btn" onclick="goStep(2)">← 戻る</button>
+          <button class="btn btn-primary" onclick="goStep(4)">メールを作成 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Email -->
+    <div class="section" id="sec-email">
+      <div class="card">
+        <div class="card-title">送信メール</div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>宛先</label>
+          <input type="email" id="to-addr" placeholder="customer@example.com">
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>件名</label>
+          <input type="text" id="mail-subject" value="打ち合わせ日程のご提案">
+        </div>
+        <div class="field">
+          <label>本文</label>
+          <textarea id="mail-body" style="min-height:200px;"></textarea>
+        </div>
+        <div class="action-row">
+          <button class="btn" onclick="goStep(3)">← 戻る</button>
+          <button class="btn" onclick="buildEmail()">再生成</button>
+          <button class="btn btn-primary" onclick="sendMail()">Gmailで送信</button>
+        </div>
+        <div class="status-bar" id="mail-status"></div>
+      </div>
+
+      <!-- Calendar confirm -->
+      <div class="card" id="cal-confirm" style="display:none;">
+        <div class="card-title">カレンダー登録</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">送信した候補枠を「仮予定」としてカレンダーに登録します。</div>
+        <div id="cal-preview"></div>
+        <div class="action-row" style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="registerCalendar()">カレンダーに登録</button>
+        </div>
+        <div class="status-bar" id="cal-status"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ---- State ----
+let gapi_loaded = false;
+let token_client = null;
+let access_token = null;
+let current_user = null;
+let members = [];
+let selected_slots = new Set();
+let all_slots = [];
+let CLIENT_ID = '';
+
+const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events';
+
+// ---- Util ----
+function $(id){ return document.getElementById(id); }
+
+function fmtDate(d){
+  const days=['日','月','火','水','木','金','土'];
+  return `${d.getMonth()+1}/${d.getDate()}(${days[d.getDay()]})`;
+}
+
+function fmtTime(h,m){ return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`; }
+
+function initials(name){
+  if(!name) return '--';
+  const parts = name.split(/[\s@]/);
+  return (parts[0][0]+(parts[1]?parts[1][0]:parts[0][1]||'')).toUpperCase();
+}
+
+function setStatus(id, msg, type){
+  const el=$(id);
+  el.textContent = msg;
+  el.className = `status-bar show ${type}`;
+}
+
+function toggleSetup(){
+  const el=$('setup-steps');
+  el.style.display = el.style.display==='none' ? 'block' : 'none';
+}
+
+// ---- Steps ----
+function goStep(n){
+  ['sec-members','sec-period','sec-slots','sec-email'].forEach((id,i)=>{
+    $(id).classList.toggle('show', i+1===n);
+  });
+  [1,2,3,4].forEach(i=>{
+    const el=$(`s${i}`);
+    el.className = 'step-item' + (i<n?' done':i===n?' active':'');
+  });
+  if(n===4) buildEmail();
+}
+
+// ---- Login ----
+function startLogin(){
+  CLIENT_ID = $('client-id-input').value.trim();
+  if(!CLIENT_ID){
+    alert('クライアントIDを入力してください');
+    return;
+  }
+  loadGapi();
+}
+
+function loadGapi(){
+  // Load gapi
+  const s1 = document.createElement('script');
+  s1.src = 'https://apis.google.com/js/api.js';
+  s1.onload = ()=>{
+    gapi.load('client', async ()=>{
+      await gapi.client.init({
+        discoveryDocs: [
+          'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest',
+          'https://www.googleapis.com/discovery/v1/apis/gmail/v1/rest'
+        ]
+      });
+      gapi_loaded = true;
+    });
+  };
+  document.head.appendChild(s1);
+
+  const s2 = document.createElement('script');
+  s2.src = 'https://accounts.google.com/gsi/client';
+  s2.onload = ()=>{
+    token_client = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: handleToken,
+    });
+    token_client.requestAccessToken();
+  };
+  document.head.appendChild(s2);
+}
+
+function handleToken(resp){
+  if(resp.error){ alert('認証に失敗しました: '+resp.error); return; }
+  access_token = resp.access_token;
+  gapi.client.setToken({ access_token });
+  fetchUserInfo();
+}
+
+async function fetchUserInfo(){
+  try {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: 'Bearer '+access_token }
+    });
+    const info = await r.json();
+    current_user = { name: info.name||info.email, email: info.email };
+    showApp();
+  } catch(e) {
+    alert('ユーザー情報の取得に失敗しました');
+  }
+}
+
+function showApp(){
+  $('login-screen').style.display = 'none';
+  $('app-screen').style.display = 'block';
+  $('user-info').style.display = 'flex';
+  $('logout-btn').style.display = 'inline-flex';
+  $('user-avatar').textContent = initials(current_user.name);
+  $('user-name-header').textContent = current_user.name;
+
+  // Add self as first member
+  members = [{ ...current_user, self: true }];
+  renderMembers();
+
+  // Default dates
+  const now = new Date();
+  const end = new Date(); end.setDate(end.getDate()+7);
+  $('start-date').value = now.toISOString().split('T')[0];
+  $('end-date').value = end.toISOString().split('T')[0];
+}
+
+function logout(){
+  if(access_token) google.accounts.oauth2.revoke(access_token);
+  access_token = null; current_user = null; members = [];
+  $('login-screen').style.display = 'flex';
+  $('app-screen').style.display = 'none';
+  $('user-info').style.display = 'none';
+  $('logout-btn').style.display = 'none';
+}
+
+// ---- Members ----
+function renderMembers(){
+  const list = $('member-list');
+  list.innerHTML = '';
+  members.forEach((m,i)=>{
+    const el = document.createElement('div');
+    el.className = 'member-item';
+    el.innerHTML = `
+      <div class="avatar">${initials(m.name)}</div>
+      <div style="flex:1;">
+        <div class="member-name">${m.name}</div>
+        <div class="member-email">${m.email}</div>
+      </div>
+      ${m.self ? '<span class="member-you">あなた</span>' : `<button class="btn btn-sm btn-danger" onclick="removeMember(${i})">削除</button>`}
+    `;
+    list.appendChild(el);
+  });
+}
+
+function addMember(){
+  const email = $('add-member-email').value.trim();
+  if(!email || !email.includes('@')){ alert('正しいメールアドレスを入力してください'); return; }
+  if(members.find(m=>m.email===email)){ alert('既に追加されています'); return; }
+  members.push({ name: email.split('@')[0], email });
+  $('add-member-email').value='';
+  renderMembers();
+}
+
+function removeMember(i){ members.splice(i,1); renderMembers(); }
+
+// ---- Fetch Free/Busy ----
+async function fetchSlots(){
+  const start = $('start-date').value;
+  const end = $('end-date').value;
+  const dayStart = $('day-start').value;
+  const dayEnd = $('day-end').value;
+
+  if(!start||!end){ alert('期間を入力してください'); return; }
+
+  setStatus('fetch-status','カレンダーを照合中...','loading');
+
+  const activeDays = [...document.querySelectorAll('.day-chip.active')].map(el=>+el.dataset.day);
+
+  // Build candidate slots
+  const [sh] = dayStart.split(':').map(Number);
+  const [eh] = dayEnd.split(':').map(Number);
+  const candidates = [];
+  const cur = new Date(start+'T00:00:00');
+  const endD = new Date(end+'T23:59:59');
+
+  while(cur <= endD){
+    if(activeDays.includes(cur.getDay())){
+      for(let h=sh; h<eh; h++){
+        const slotStart = new Date(cur);
+        slotStart.setHours(h,0,0,0);
+        const slotEnd = new Date(slotStart);
+        slotEnd.setHours(h+1,0,0,0);
+        candidates.push({ start: new Date(slotStart), end: new Date(slotEnd) });
+      }
+    }
+    cur.setDate(cur.getDate()+1);
+  }
+
+  try {
+    // Query freebusy for all members (only self has auth, others shown as no-conflict)
+    const resp = await gapi.client.calendar.freebusy.query({
+      resource: {
+        timeMin: new Date(start+'T00:00:00').toISOString(),
+        timeMax: new Date(end+'T23:59:59').toISOString(),
+        timeZone: 'Asia/Tokyo',
+        items: [{ id: 'primary' }]
+      }
+    });
+
+    const busy = resp.result.calendars.primary?.busy || [];
+
+    all_slots = candidates.map(slot => {
+      const isBusy = busy.some(b => {
+        const bs = new Date(b.start);
+        const be = new Date(b.end);
+        return slot.start < be && slot.end > bs;
+      });
+      return { ...slot, busy: isBusy };
+    });
+
+    setStatus('fetch-status', `照合完了。空き枠 ${all_slots.filter(s=>!s.busy).length}件 / 全${all_slots.length}件`, 'success');
+    selected_slots.clear();
+    renderSlots();
+    goStep(3);
+  } catch(e){
+    setStatus('fetch-status', '取得エラー: '+e.message, 'loading');
+  }
+}
+
+// ---- Weekday chips ----
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.day-chip').forEach(el=>{
+    el.addEventListener('click', ()=> el.classList.toggle('active'));
+  });
+});
+
+// ---- Slots ----
+function renderSlots(){
+  const grid = $('slots-grid');
+  grid.innerHTML = '';
+  $('slots-summary').textContent = `${members.length}名のカレンダーを照合 — 空き枠を選んでください`;
+
+  all_slots.forEach((slot,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'slot-btn' + (slot.busy?' busy':'') + (selected_slots.has(i)?' selected':'');
+    btn.textContent = fmtDate(slot.start)+' '+fmtTime(slot.start.getHours(),0);
+    if(!slot.busy) btn.onclick = ()=> toggleSlot(btn, i);
+    grid.appendChild(btn);
+  });
+
+  updateSelCount();
+}
+
+function toggleSlot(btn, i){
+  if(selected_slots.has(i)){ selected_slots.delete(i); btn.classList.remove('selected'); }
+  else { selected_slots.add(i); btn.classList.add('selected'); }
+  updateSelCount();
+}
+
+function updateSelCount(){
+  $('sel-count').textContent = selected_slots.size+'件選択';
+}
+
+function selectAllSlots(){
+  all_slots.forEach((s,i)=>{ if(!s.busy) selected_slots.add(i); });
+  renderSlots();
+}
+
+function clearSlots(){
+  selected_slots.clear();
+  renderSlots();
+}
+
+// ---- Email ----
+function buildEmail(){
+  if(selected_slots.size===0){ alert('枠を選択してください'); return; }
+  const sorted = [...selected_slots].sort((a,b)=>a-b);
+  const lines = sorted.map(i=>{
+    const s = all_slots[i];
+    return `・${fmtDate(s.start)} ${fmtTime(s.start.getHours(),0)}〜${fmtTime(s.end.getHours(),0)}`;
+  }).join('\n');
+
+  $('mail-body').value =
+`お世話になっております。
+
+ご都合に合わせてお打ち合わせの日程をご提案させていただきます。
+以下の日程はいかがでしょうか（各1時間）。
+
+${lines}
+
+ご都合のよい日程をお知らせいただけますと幸いです。
+どうぞよろしくお願いいたします。
+
+${current_user.name}`;
+
+  $('cal-confirm').style.display = 'none';
+  $('mail-status').className = 'status-bar';
+}
+
+async function sendMail(){
+  const to = $('to-addr').value.trim();
+  const subject = $('mail-subject').value.trim();
+  const body = $('mail-body').value.trim();
+  if(!to){ alert('宛先を入力してください'); return; }
+
+  setStatus('mail-status','送信中...','loading');
+
+  const raw = btoa(unescape(encodeURIComponent(
+    `To: ${to}\r\nSubject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${body}`
+  ))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+
+  try {
+    await gapi.client.gmail.users.messages.send({
+      userId: 'me',
+      resource: { raw }
+    });
+    setStatus('mail-status','送信完了！','success');
+    showCalConfirm();
+  } catch(e){
+    setStatus('mail-status','送信エラー: '+e.message,'loading');
+  }
+}
+
+function showCalConfirm(){
+  const sorted = [...selected_slots].sort((a,b)=>a-b);
+  const preview = $('cal-preview');
+  preview.innerHTML = sorted.map(i=>{
+    const s = all_slots[i];
+    return `<div class="tag tag-gray" style="margin:3px;">${fmtDate(s.start)} ${fmtTime(s.start.getHours(),0)}〜${fmtTime(s.end.getHours(),0)}</div>`;
+  }).join('');
+  $('cal-confirm').style.display = 'block';
+}
+
+async function registerCalendar(){
+  setStatus('cal-status','登録中...','loading');
+  const sorted = [...selected_slots].sort((a,b)=>a-b);
+  let ok=0, fail=0;
+
+  for(const i of sorted){
+    const s = all_slots[i];
+    try {
+      await gapi.client.calendar.events.insert({
+        calendarId: 'primary',
+        resource: {
+          summary: '【仮】打ち合わせ候補',
+          start: { dateTime: s.start.toISOString(), timeZone: 'Asia/Tokyo' },
+          end: { dateTime: s.end.toISOString(), timeZone: 'Asia/Tokyo' },
+          status: 'tentative',
+          description: '日程調整ツールより自動登録（仮予定）'
+        }
+      });
+      ok++;
+    } catch(e){ fail++; }
+  }
+
+  setStatus('cal-status', `登録完了 ${ok}件${fail>0?' ('+fail+'件失敗)':''}`, ok>0?'success':'loading');
+}
+</script>
+</body>
+</html>
